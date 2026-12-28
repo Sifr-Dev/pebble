@@ -81,7 +81,7 @@ func (s *parseSuite) TestParseClockSpans(c *C) {
 	c.Assert(sched.sets, HasLen, 2)
 
 	c.Check(sched.sets[0].clockSpans, DeepEquals, []clockSpan{
-		newClockSpan(10, 5, 20, 35, 300*time.Second),
+		{start: clock{hour: 10, minute: 5}, end: clock{hour: 20, minute: 35}, period: 300 * time.Second, parts: 126},
 		newClockSpan(0, 0, 0, 0, 24*time.Hour),
 		newClockSpan(0, 0, 0, 15, 15*time.Minute),
 	})
@@ -166,7 +166,7 @@ func (s *parseSuite) TestParseMixedSets(c *C) {
 	})
 	c.Check(sched.sets[0].clockSpans, DeepEquals, []clockSpan{
 		newClockSpan(9, 45, 10, 0, 15*time.Minute),
-		newClockSpan(13, 0, 17, 0, 48*time.Minute),
+		{start: clock{hour: 13, minute: 0}, end: clock{hour: 17, minute: 0}, period: 48 * time.Minute, parts: 5},
 	})
 
 	expected = [12]uint32{}

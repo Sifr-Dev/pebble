@@ -60,6 +60,19 @@ type clockSpan struct {
 	start  clock
 	end    clock
 	period time.Duration
+	// parts is the number of equal parts for a "/N" split, or 0 when the
+	// span isn't split into equal parts.
+	parts int
+}
+
+// hasPart reports whether the part with the given index starts before the
+// end of the span. A "/N" split has exactly N parts even when the span isn't
+// an exact multiple of N whole seconds.
+func (cs clockSpan) hasPart(part time.Duration) bool {
+	if cs.parts > 0 {
+		return part < time.Duration(cs.parts)
+	}
+	return part*cs.period < cs.duration()
 }
 
 // duration returns the length of the clock span.
@@ -225,7 +238,7 @@ func (cs clockSpan) next(day, last, now time.Time, loc *time.Location) (time.Tim
 	// The wall clock of last can be before civilStart when the clocks went
 	// back, or when start was skipped forward, so begin at the first part.
 	part := max(civil(last.In(loc)).Sub(civilStart)/cs.period+1, 1)
-	for ; part*cs.period < cs.duration(); part++ {
+	for ; cs.hasPart(part); part++ {
 		// Normally the first part tried is after last, but when the clocks
 		// go back, wall-clock triggers already passed may come round again.
 		t, _ := wallTime(civilStart.Add(part*cs.period), loc)

@@ -328,6 +328,18 @@ var nextTests = []nextTest{
 		last:     "2020-01-10 23:59:00",
 		now:      "2020-01-10 23:59:30",
 		next:     "2020-01-11 00:00:00",
+	}, {
+		comment:  "whole day span split unevenly triggers only seven times",
+		schedule: "0:00-24:00/7",
+		last:     "2020-01-10 20:34:12",
+		now:      "2020-01-10 20:34:12",
+		next:     "2020-01-11 00:00:00",
+	}, {
+		comment:  "two hour span split unevenly doesn't trigger again before end",
+		schedule: "8:00-10:00/7",
+		last:     "2020-01-10 09:42:48",
+		now:      "2020-01-10 09:42:48",
+		next:     "2020-01-11 08:00:00",
 	},
 
 	// === Clocks and weeks ===
